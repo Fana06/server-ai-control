@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+CONFIG_DIR="/etc/server-ai-control"
+SERVICES_FILE="$CONFIG_DIR/services.allow"
+CONTAINERS_FILE="$CONFIG_DIR/docker-containers.allow"
+LOG_SERVICES_FILE="$CONFIG_DIR/log-services.allow"
+DOCKER_BIN="/usr/bin/docker"
+SYSTEMCTL_BIN="/usr/bin/systemctl"
+
+valid_name() { [[ "$1" =~ ^[a-zA-Z0-9][a-zA-Z0-9_.@-]{0,79}$ ]]; }
+allowed_line() { local file="$1" value="$2"; [[ -f "$file" ]] && grep -Fqx -- "$value" "$file"; }
+
+command_name="${1:-}"
+case "$command_name" in
+  docker-list)
+    [[ -x "$DOCKER_BIN" ]] || { echo "Docker binary tidak ditemukan." >&2; exit 1; }
+    exec "$DOCKER_BIN" ps -a --format '{{json .}}'
+    ;;
+  docker-allowed)
+    [[ -f "$CONTAINERS_FILE" ]] && cat "$CONTAINERS_FILE"
+    ;;
+  docker-action)
+    action="${2:-}"; container="${3:-}"
+    [[ "$action" == "start" || "$action" == "stop" || "$action" == "restart" ]] || { echo "Aksi Docker ditolak." >&2; exit 2; }
+    [[ "$container" =~ ^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$ ]] || { echo "Nama container tidak valid." >&2; exit 2; }
+    allowed_line "$CONTAINERS_FILE" "$container" || { echo "Container tidak ada dalam allowlist root: $container" >&2; exit 3; }
+    exec "$DOCKER_BIN" "$action" "$container"
+    ;;
+  service-allowed)
+    [[ -f "$SERVICES_FILE" ]] && cat "$SERVICES_FILE"
+    ;;
+  service-logs)
+    service="${2:-}"
+    valid_name "$service" || { echo "Nama service tidak valid." >&2; exit 2; }
+    allowed_line "$LOG_SERVICES_FILE" "$service" || { echo "Log service tidak ada dalam allowlist." >&2; exit 3; }
+    exec /usr/bin/journalctl -u "$service" -n 60 --no-pager --output=short-iso
+    ;;
+  service-action)
+    action="${2:-}"; service="${3:-}"
+    [[ "$action" == "start" || "$action" == "stop" || "$action" == "restart" ]] || { echo "Aksi service ditolak." >&2; exit 2; }
+    valid_name "$service" || { echo "Nama service tidak valid." >&2; exit 2; }
+    case "$service" in
+      ssh*|sshd*|cloudflared*|tailscale*|tailscaled*|docker*|containerd*|networking*|NetworkManager*|systemd-networkd*|server-ai-control*)
+        echo "Service inti dilindungi dan tidak dapat dikendalikan dari dashboard." >&2; exit 4 ;;
+    esac
+    allowed_line "$SERVICES_FILE" "$service" || { echo "Service tidak ada dalam allowlist root: $service" >&2; exit 3; }
+    exec "$SYSTEMCTL_BIN" "$action" "$service"
+    ;;
+  *)
+    echo "Perintah admin tidak dikenal." >&2; exit 2
+    ;;
+esac

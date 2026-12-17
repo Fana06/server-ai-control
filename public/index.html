@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6fa">
+  <meta name="color-scheme" content="light dark">
+  <title>Server AI Control</title>
+  <link rel="stylesheet" href="/styles.css?v=0.2.2">
+  <script src="/app.js?v=0.2.2" defer></script>
+</head>
+<body>
+  <div id="loginView" class="login-wrap hidden">
+    <form id="loginForm" class="login-card">
+      <div class="brand-mark large">S</div>
+      <p class="eyebrow">SERVER CONTROL CENTER</p>
+      <h1>Selamat datang</h1>
+      <p class="muted">Masuk untuk memantau dan mengelola server.</p>
+      <label for="password">Dashboard password</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required>
+      <button class="button primary full" type="submit">Masuk ke dashboard <span>→</span></button>
+      <p id="loginError" class="error-text" aria-live="polite"></p>
+      <p class="tiny muted">Akses privat · akses privat melalui port forwarding atau reverse proxy yang dilindungi autentikasi</p>
+    </form>
+  </div>
+
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand-row">
+        <div class="brand-mark">S</div>
+        <div><strong>Server AI</strong><span>CONTROL CENTER</span></div>
+      </div>
+      <div class="server-chip"><span class="pulse"></span><div><b id="sideHostname">Debian Server</b><small>Connected host</small></div><span class="dots">•••</span></div>
+      <p class="nav-label">WORKSPACE</p>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-page="overview"><span class="nav-icon"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"></rect><rect x="13" y="3" width="8" height="5" rx="2"></rect><rect x="13" y="10" width="8" height="11" rx="2"></rect><rect x="3" y="13" width="8" height="8" rx="2"></rect></svg></span> Overview</button>
+        <button class="nav-item" data-page="assistant"><span class="nav-icon"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"></path><circle cx="12" cy="12" r="4"></circle></svg></span> AI Assistant <span class="nav-new">AI</span></button>
+        <button class="nav-item" data-page="projects"><span class="nav-icon"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"></path><path d="M3 10h18"></path></svg></span> Projects</button>
+        <button class="nav-item" data-page="services"><span class="nav-icon"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"></rect><rect x="3" y="14" width="18" height="6" rx="2"></rect><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"></path></svg></span> Services & Docker</button>
+        <button class="nav-item" data-page="backups"><span class="nav-icon"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12l4 4v12H4z"></path><path d="M8 4v6h8V4M8 20v-6h8v6"></path></svg></span> Backup manager</button>
+        <button class="nav-item" data-page="activity"><span class="nav-icon"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span> Activity log</button>
+        <button class="nav-item" data-page="settings"><span class="nav-icon"><svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="m19.4 15 .1.1 1.1.9-1.2 2.1-1.4-.5a7.8 7.8 0 0 1-1.5.9l-.2 1.5h-2.5l-.3-1.5a7.8 7.8 0 0 1-1.5-.9l-1.4.5-1.2-2.1 1.1-.9a7.1 7.1 0 0 1 0-1.8l-1.1-.9 1.2-2.1 1.4.5a7.8 7.8 0 0 1 1.5-.9l.3-1.5h2.5l.2 1.5a7.8 7.8 0 0 1 1.5.9l1.4-.5 1.2 2.1-1.1.9a7.1 7.1 0 0 1 0 1.8z" transform="translate(-1 -1) scale(1.08)"></path></svg></span> Settings & security</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="resource-note"><div class="resource-note-icon">↗</div><b>Lightweight mode</b><p>Monitoring native Linux. AI berjalan melalui API eksternal.</p></div>
+        <button id="logoutBtn" class="nav-item logout"><span class="nav-icon">⇥</span> Sign out</button>
+        <div class="sidebar-footer"><span class="tiny muted">SERVER AI CONTROL</span><span class="tiny muted">v0.2.2</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div><div class="breadcrumbs">Workspace <span>/</span> <b id="breadcrumbTitle">Overview</b></div><h1 id="pageTitle">Server overview</h1></div>
+        <div class="topbar-right">
+          <div class="live-indicator"><span class="pulse"></span> Live monitoring</div>
+          <div class="theme-picker" id="themePicker">
+            <button class="theme-toggle" id="themeToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="themeMenu" title="Change appearance">
+              <span class="theme-mark" aria-hidden="true"></span>
+              <span class="theme-toggle-label">Theme</span>
+              <span class="theme-caret" aria-hidden="true"></span>
+            </button>
+            <div class="theme-menu" id="themeMenu" role="menu" aria-label="Choose theme" hidden>
+              <button type="button" role="menuitemradio" data-theme-choice="light" aria-pressed="true"><span class="theme-swatch light"></span>Light</button>
+              <button type="button" role="menuitemradio" data-theme-choice="dark" aria-pressed="false"><span class="theme-swatch dark"></span>Dark</button>
+              <button type="button" role="menuitemradio" data-theme-choice="midnight" aria-pressed="false"><span class="theme-swatch midnight"></span>Midnight</button>
+              <button type="button" role="menuitemradio" data-theme-choice="system" aria-pressed="false"><span class="theme-swatch system"></span>System</button>
+            </div>
+          </div>
+          <div class="avatar" aria-label="Administrator account">AD</div>
+        </div>
+      </header>
+
+      <section class="page active" id="page-overview">
+        <div class="welcome-row"><div><h2>Server health at a glance <span class="wave">✦</span></h2><p class="muted">Ringkasan kondisi server Debian 13 kamu.</p></div><span class="updated" id="lastUpdated">Mengambil data…</span></div>
+        <div class="metric-grid">
+          <article class="metric-card"><div class="metric-top"><span>CPU USAGE</span><span class="metric-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span></div><div class="metric-value"><strong id="cpuValue">—</strong><span>%</span></div><div class="meter"><i id="cpuBar"></i></div><div class="metric-foot"><span id="cpuMeta">Detecting CPU topology…</span><span class="status-dot"></span></div></article>
+          <article class="metric-card"><div class="metric-top"><span>MEMORY</span><span class="metric-icon purple"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span></div><div class="metric-value"><strong id="ramValue">—</strong><span>%</span></div><div class="meter purple-meter"><i id="ramBar"></i></div><div class="metric-foot"><span id="ramMeta">— / —</span><span class="status-dot"></span></div></article>
+          <article class="metric-card"><div class="metric-top"><span>ROOT STORAGE</span><span class="metric-icon orange"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h.01M11 15h.01"/></svg></span></div><div class="metric-value"><strong id="diskValue">—</strong><span>%</span></div><div class="meter orange-meter"><i id="diskBar"></i></div><div class="metric-foot"><span id="diskMeta">— available</span><span class="status-dot warn" id="diskDot"></span></div></article>
+          <article class="metric-card"><div class="metric-top"><span>UPTIME</span><span class="metric-icon green"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div><div class="metric-value uptime-value"><strong id="uptimeValue">—</strong></div><div class="uptime-line">Since last boot</div><div class="metric-foot"><span id="loadMeta">Load —</span><span class="status-dot"></span></div></article>
+        </div>
+
+        <div class="content-grid overview-grid">
+          <article class="panel chart-panel"><div class="panel-heading"><div><h3>Resource performance</h3><p class="muted">Penggunaan resource terbaru</p></div><div class="chart-legend"><span><i class="legend-blue"></i>CPU</span><span><i class="legend-purple"></i>RAM</span></div></div><div class="chart-wrap"><canvas id="resourceChart" height="170"></canvas><div class="chart-empty hidden" id="chartEmpty">Menunggu sampel monitoring…</div></div><div class="chart-footer"><span>Live samples</span><span>Interval 5 detik</span></div></article>
+          <article class="panel host-panel"><div class="panel-heading"><div><h3>Host information</h3><p class="muted">Hardware & system</p></div><span class="tag success">ONLINE</span></div><div class="host-list"><div><span>Hostname</span><b id="hostName">—</b></div><div><span>Operating system</span><b id="hostOs">Debian GNU/Linux 13</b></div><div><span>Processor</span><b id="hostCpu">—</b></div><div><span>Logical cores</span><b id="hostCores">—</b></div><div><span>Load average</span><b id="hostLoad">—</b></div><div><span>Running processes</span><b id="hostProcesses">—</b></div></div></article>
+        </div>
+        <div class="content-grid lower-grid">
+          <article class="panel"><div class="panel-heading"><div><h3>System services</h3><p class="muted">Status service penting</p></div><button class="text-button" data-goto="services">View all ↗</button></div><div id="servicePreview" class="service-preview"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div></article>
+          <article class="panel ai-promo"><div class="ai-orb">✳</div><div><span class="eyebrow">AI OPERATIONS</span><h3>Server, siap menerima instruksi.</h3><p class="muted">Minta AI menganalisis log, memeriksa service, atau menyiapkan project baru. Chat diproses melalui API provider AI.</p><button class="button primary" data-goto="assistant">Open AI Assistant <span>→</span></button></div></article>
+        </div>
+      </section>
+
+      <section class="page" id="page-assistant">
+        <div class="assistant-layout">
+          <div class="assistant-main panel">
+            <div class="assistant-heading"><div class="ai-avatar">✳</div><div><h2>Server AI Assistant</h2><p class="muted" id="aiStatus">AI configuration status…</p></div><span class="tag" id="aiTag">Checking</span></div>
+            <div id="chatMessages" class="chat-messages"><div class="chat-message assistant-message"><div class="message-avatar">✳</div><div class="message-body"><b>Server AI</b><p>Halo! Saya bisa membaca kondisi server, memeriksa status service dan log, serta membantu membuat project. Tindakan yang mengubah server akan selalu meminta persetujuan kamu.</p><div class="suggestion-row"><button class="suggestion" data-prompt="Periksa kondisi server saya sekarang dan berikan ringkasan. ">Periksa kondisi server</button><button class="suggestion" data-prompt="Cek status service yang dikonfigurasi pada dashboard.">Cek service</button><button class="suggestion" data-prompt="Buatkan project Node.js API baru bernama inventory-api.">Buat project</button></div></div></div></div>
+            <div class="chat-composer"><textarea id="chatInput" rows="1" placeholder="Tulis instruksi untuk Server AI…" maxlength="4000"></textarea><button id="sendChat" class="send-button" title="Kirim pesan">↑</button><div class="composer-hint"><span>Enter untuk mengirim · Shift + Enter untuk baris baru</span><span><i class="lock-icon">▣</i> Protected execution</span></div></div>
+          </div>
+          <aside class="assistant-side"><div class="panel side-panel"><span class="eyebrow">AVAILABLE TOOLS</span><h3>AI capabilities</h3><div class="tool-row"><span class="tool-symbol blue">◫</span><div><b>Server diagnostics</b><small>CPU, RAM, disk, uptime</small></div><span class="check">✓</span></div><div class="tool-row"><span class="tool-symbol purple">⌘</span><div><b>Service inspection</b><small>Status dan journal logs</small></div><span class="check">✓</span></div><div class="tool-row"><span class="tool-symbol green">▣</span><div><b>Project builder</b><small>Create & write project files</small></div><span class="check">✓</span></div><div class="tool-row"><span class="tool-symbol orange">⇧</span><div><b>Dependency install</b><small>NPM dengan script disabled</small></div><span class="check">✓</span></div><div class="security-note"><span>♢</span><div><b>Approval required</b><p>AI tidak dapat menjalankan tindakan tulis tanpa persetujuan eksplisit kamu.</p></div></div></div><div class="panel side-panel"><span class="eyebrow">EXECUTION GUARDRAILS</span><h3>Default runtime limits</h3><div class="profile-row"><span>Memory</span><b>256 MiB / project</b></div><div class="profile-row"><span>CPU quota</span><b>25%</b></div><div class="profile-row"><span>Concurrent projects</span><b>1</b></div><div class="profile-row"><span>Bind address</span><b>127.0.0.1</b></div><p class="tiny muted">Runtime limits are applied by the project runner and systemd.</p></div></aside>
+        </div>
+      </section>
+
+      <section class="page" id="page-projects">
+        <div class="page-intro"><div><h2>Project workspace</h2><p class="muted">Project yang dikelola oleh Server AI.</p></div><button class="button primary" id="newProjectBtn">＋ Create project</button></div>
+        <div class="panel"><div class="panel-heading"><div><h3>Your projects</h3><p class="muted">Workspace: <code>./workspace/projects</code></p></div><span class="tag" id="projectCount">0 PROJECTS</span></div><div id="projectsList" class="projects-list"><div class="empty-state"><div>▣</div><b>Belum ada project</b><p>Instruksikan AI untuk membuat project pertama kamu.</p><button class="text-button" data-goto="assistant">Open AI Assistant →</button></div></div></div>
+        <div class="notice-card"><span>i</span><div><b>Workspace terisolasi</b><p>AI hanya dapat membuat dan menulis file di dalam direktori project yang sudah ditentukan. File rahasia seperti <code>.env</code> tidak dapat ditulis oleh AI.</p></div></div>
+      </section>
+
+      <section class="page" id="page-services">
+        <div class="page-intro"><div><h2>Services & Docker</h2><p class="muted">Status komponen infrastruktur server.</p></div><button class="button subtle" id="refreshServices">↻ Refresh status</button></div>
+        <div class="panel"><div class="panel-heading"><div><h3>System services</h3><p class="muted">Daftar service dari allowlist konfigurasi.</p></div><span class="tag success">SYSTEMD</span></div><div id="servicesList" class="table-list"><div class="skeleton"></div></div></div>
+        <div class="panel docker-panel"><div class="panel-heading"><div><h3>Docker containers</h3><p class="muted">Informasi container aktif.</p></div><span class="tag" id="dockerTag">READ ONLY</span></div><div id="dockerList" class="docker-content"><div class="empty-state small"><div>▦</div><b>Docker monitoring nonaktif</b><p>Untuk keamanan, akses Docker daemon tidak diaktifkan secara default. Dashboard tetap berjalan tanpa akses Docker socket.</p></div></div></div>
+        <div class="notice-card warning"><span>!</span><div><b>Catatan keamanan Docker</b><p>Dashboard menggunakan root helper dengan perintah tetap. Perubahan container hanya tersedia untuk nama container yang kamu masukkan ke allowlist root. SSH, layanan akses jarak jauh, Docker daemon, komponen jaringan, dan dashboard tidak bisa direstart dari menu ini.</p></div></div>
+      </section>
+
+      <section class="page" id="page-backups">
+        <div class="page-intro"><div><h2>Backup manager</h2><p class="muted">Backup source project yang dikelola dashboard. File rahasia dan dependency dikecualikan.</p></div><button class="button primary" id="createBackupBtn">＋ Create backup</button></div>
+        <div class="notice-card"><span>i</span><div><b>Ruang penyimpanan dibatasi</b><p>Backup ditolak jika ruang kosong root kurang dari 2 GiB atau source melebihi 700 MiB. Maksimal 5 backup terbaru disimpan. File <code>.env</code>, <code>node_modules</code>, <code>.git</code>, key, dan log tidak disertakan.</p></div></div>
+        <div class="panel"><div class="panel-heading"><div><h3>Available backups</h3><p class="muted">Backup dapat diunduh setelah login.</p></div><button class="button subtle" id="refreshBackups">↻ Refresh</button></div><div id="backupsList" class="table-list"><div class="skeleton"></div></div></div>
+      </section>
+
+      <section class="page" id="page-activity">
+        <div class="page-intro"><div><h2>Activity log</h2><p class="muted">Riwayat login, persetujuan, dan aksi AI.</p></div><button class="button subtle" id="refreshActivity">↻ Refresh</button></div>
+        <div class="panel"><div class="panel-heading"><div><h3>Recent activity</h3><p class="muted">Log disimpan lokal dalam format JSONL.</p></div><span class="tag">AUDIT TRAIL</span></div><div id="activityList" class="activity-list"><div class="empty-state small"><p>Belum ada aktivitas.</p></div></div></div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="page-intro"><div><h2>Settings & security</h2><p class="muted">Status integrasi dan batas keamanan Server AI Control.</p></div><button class="button subtle" id="testAiBtn">Test AI connection</button></div>
+        <div class="content-grid lower-grid">
+          <article class="panel"><div class="panel-heading"><div><h3>AI provider</h3><p class="muted">API key disimpan hanya pada file .env di server.</p></div><span id="settingsAiTag" class="tag">CHECKING</span></div><div class="host-list"><div><span>Provider</span><b>OpenAI Responses API</b></div><div><span>Model</span><b id="settingsModel">Belum dikonfigurasi</b></div><div><span>API key</span><b id="settingsKey">Not configured</b></div><div><span>Endpoint</span><b id="settingsEndpoint">—</b></div></div><p class="tiny muted">Untuk mengatur API key/model, edit <code>/opt/server-ai-control/.env</code> melalui SSH lalu restart service. Jangan masukkan API key ke chat.</p></article>
+          <article class="panel"><div class="panel-heading"><div><h3>Project runtime sandbox</h3><p class="muted">Isolasi proses aplikasi project.</p></div><span class="tag success">ENABLED</span></div><div class="host-list"><div><span>Linux user</span><b>sac-runner</b></div><div><span>Memory limit</span><b>256 MiB / project</b></div><div><span>CPU quota</span><b>25%</b></div><div><span>Concurrent projects</span><b>Maximum 1</b></div><div><span>Bind address</span><b>127.0.0.1</b></div></div></article>
+        </div>
+        <div class="panel"><div class="panel-heading"><div><h3>Privileged action allowlists</h3><p class="muted">Root helper hanya menjalankan tindakan tetap dan nama target yang diizinkan.</p></div><span class="tag success">RESTRICTED</span></div><div class="host-list"><div><span>Service actions</span><b>/etc/server-ai-control/services.allow</b></div><div><span>Docker actions</span><b>/etc/server-ai-control/docker-containers.allow</b></div><div><span>Readable service logs</span><b>/etc/server-ai-control/log-services.allow</b></div></div><p class="tiny muted">Default hanya Netdata yang dapat dikendalikan. Container Docker harus ditambahkan manual ke allowlist dengan hak root. Service inti, komponen akses jarak jauh, jaringan, container runtime, dan dashboard dilindungi.</p></div>
+        <div class="notice-card warning"><span>!</span><div><b>Jangan berikan akses publik tanpa Cloudflare Access</b><p>Dashboard tetap bind ke <code>127.0.0.1:3030</code>. Pertahankan akses melalui Tailscale atau pasang Cloudflare Access sebelum menambahkan hostname ke Tunnel. Ganti password dashboard bila pernah terekspos.</p></div></div>
+      </section>
+
+      <footer class="main-footer"><span>Server AI Control · Infrastructure console · v0.2.2</span><span id="footerHost">Debian host · Private access</span></footer>
+    </main>
+  </div>
+  <dialog id="projectDialog" class="project-dialog">
+    <div class="dialog-head"><div><span class="eyebrow">PROJECT SOURCE</span><h2 id="projectDialogTitle">Project files</h2></div><button class="icon-button" id="closeProjectDialog" aria-label="Close">×</button></div>
+    <div class="file-browser"><div id="projectFileList" class="file-list"><p class="muted">Loading files…</p></div><div class="file-preview"><div class="file-preview-head"><b id="previewFileName">Select a file</b><span id="previewFileSize" class="tiny muted"></span></div><pre id="projectFileContent">Source preview will appear here. Secret files are hidden.</pre></div></div>
+  </dialog>
+  <div id="toastRoot" class="toast-root" aria-live="polite"></div>
+</body>
+</html>

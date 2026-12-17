@@ -1,0 +1,14 @@
+{
+  "name": "server-ai-control",
+  "version": "0.2.2",
+  "private": true,
+  "description": "Lightweight self-hosted Linux server dashboard with approval-based operations and an isolated project runner",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check public/app.js && bash -n scripts/install.sh scripts/upgrade.sh scripts/sac-admin scripts/sac-project-runner"
+  }
+}
