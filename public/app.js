@@ -122,8 +122,7 @@ function showPendingApprovalModal(pending, onDone) {
   let confirmInput = null;
   if (pending.confirmPhrase) {
     const field = document.createElement('div');
-    field.className = 'form-field';
-    field.style.marginTop = '12px';
+    field.className = 'form-field mt-12';
     const label = document.createElement('label');
     label.textContent = `Ketik "${pending.confirmPhrase}" untuk mengonfirmasi:`;
     confirmInput = document.createElement('input');
@@ -168,6 +167,7 @@ function showPendingApprovalModal(pending, onDone) {
 /* Auth & Navigation */
 function showLogin() {
   state.authenticated = false;
+  state.messages = [];
   clearInterval(state.polling);
   $('#appView').classList.add('hidden');
   $('#loginView').classList.remove('hidden');
@@ -263,31 +263,46 @@ function drawChart() {
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, width, height);
 
-  const pad = { left: 4, right: 5, top: 12, bottom: 14 };
+  const pad = { left: 32, right: 6, top: 12, bottom: 14 };
   const chartW = width - pad.left - pad.right;
   const chartH = height - pad.top - pad.bottom;
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+  ctx.fillStyle = 'rgba(148, 163, 184, 0.65)';
+  ctx.font = '10px Inter, system-ui, sans-serif';
+  ctx.textBaseline = 'middle';
   ctx.lineWidth = 1;
   for (let i = 0; i <= 4; i++) {
     const y = pad.top + chartH * i / 4;
     ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(width - pad.right, y); ctx.stroke();
+    if (i % 2 === 0) ctx.fillText(`${100 - i * 25}%`, 2, y);
   }
   if (state.metrics.length < 2) {
     $('#chartEmpty').classList.remove('hidden');
     return;
   }
   $('#chartEmpty').classList.add('hidden');
-  const drawLine = (key, color) => {
+  const drawLine = (key, color, fillRgba) => {
+    const pts = state.metrics.map((sample, index) => ({
+      x: pad.left + chartW * index / (state.metrics.length - 1),
+      y: pad.top + chartH * (1 - Math.min(100, Math.max(0, sample[key])) / 100),
+    }));
+    const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + chartH);
+    grad.addColorStop(0, fillRgba);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.beginPath();
-    state.metrics.forEach((sample, index) => {
-      const x = pad.left + chartW * index / (state.metrics.length - 1);
-      const y = pad.top + chartH * (1 - Math.min(100, Math.max(0, sample[key])) / 100);
-      if (index === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    });
+    pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+    ctx.lineTo(pts[pts.length - 1].x, pad.top + chartH);
+    ctx.lineTo(pts[0].x, pad.top + chartH);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.beginPath();
+    pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
     ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
   };
-  drawLine('ram', '#8b70e8');
-  drawLine('cpu', '#4778f5');
+  drawLine('ram', '#8b5cf6', 'rgba(139, 92, 246, 0.16)');
+  drawLine('cpu', '#3b6ff5', 'rgba(59, 111, 245, 0.18)');
 }
 
 async function refreshMetrics() {
@@ -458,7 +473,7 @@ async function openProjectEditorModal(slug) {
     const listCol = document.createElement('div');
     listCol.className = 'file-list-col';
     const editCol = document.createElement('div');
-    editCol.innerHTML = `<div class="form-field"><label id="editorFileLabel">Pilih file di sebelah kiri</label><textarea id="editorFileContent" rows="14" style="font-family:ui-monospace,Consolas,monospace;font-size:11px"></textarea></div>`;
+    editCol.innerHTML = `<div class="form-field"><label id="editorFileLabel">Pilih file di sebelah kiri</label><textarea id="editorFileContent" rows="14" class="mono-textarea"></textarea></div>`;
     wrap.append(listCol, editCol);
 
     let currentFile = null;
@@ -476,6 +491,7 @@ async function openProjectEditorModal(slug) {
       });
       listCol.append(btn);
     }
+    if (listCol.firstChild) listCol.firstChild.click();
 
     openModal(`Project Files: ${slug}`, wrap, [
       { label: 'Tutup', variant: 'subtle', onClick: () => closeModal() },
@@ -975,8 +991,24 @@ $('#chatInput').addEventListener('keydown', e => {
 $('#clearChatBtn').addEventListener('click', async () => {
   await api('/api/chat/clear', { method: 'POST', body: '{}' });
   state.messages = [];
-  $('#chatMessages').innerHTML = '';
+  $('#chatMessages').innerHTML = `
+    <div class="chat-message assistant-message">
+      <div class="message-avatar">AI</div>
+      <div class="message-body">
+        <b>Server AI</b>
+        <p>Riwayat percakapan dibersihkan. Silakan ajukan instruksi baru untuk memeriksa server atau mengelola project.</p>
+        <div class="suggestion-row">
+          <button class="suggestion" data-prompt="Periksa kondisi server saya sekarang, termasuk CPU, RAM, dan disk.">Periksa kondisi server</button>
+          <button class="suggestion" data-prompt="Analisis penggunaan RAM dan proses teratas saat ini.">Analisis RAM</button>
+          <button class="suggestion" data-prompt="Cek status Docker container dan system services.">Cek Docker & Services</button>
+        </div>
+      </div>
+    </div>`;
   toast('Riwayat chat dibersihkan.');
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('#modalBackdrop').classList.contains('hidden')) closeModal();
 });
 
 $('#newProjectBtn').addEventListener('click', openCreateProjectModal);

@@ -475,7 +475,7 @@ export function createAppServer(customConfig = null, options = {}) {
       res.writeHead(200, {
         'Content-Type': MIME[path.extname(filePath)] || 'application/octet-stream',
         'Content-Length': content.length,
-        'Cache-Control': path.extname(filePath) === '.html' ? 'no-cache' : 'public, max-age=3600',
+        'Cache-Control': ['.html', '.css', '.js'].includes(path.extname(filePath)) ? 'no-cache' : 'public, max-age=3600',
         'X-Content-Type-Options': 'nosniff',
         'X-Frame-Options': 'DENY',
         'Referrer-Policy': 'no-referrer',
