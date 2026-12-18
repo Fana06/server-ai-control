@@ -1,27 +1,9 @@
-# Secrets and local configuration
 .env
 .env.*
 !.env.example
-*.pem
-*.key
-*.p12
-*.pfx
-
-# Runtime data and generated content
 data/
 workspace/
-backups/
-*.log
-*.log.*
-
-# Dependencies and local tooling
 node_modules/
-npm-debug.log*
-.DS_Store
-Thumbs.db
-.vscode/
-.idea/
-
-# Archives and local release artifacts
+*.log
+*.sacbak.gz
 *.tar.gz
-*.zip
