@@ -1,6 +1,18 @@
 # Server AI Control Center (v0.3.0)
 
-Lightweight self-hosted Debian 13 Infrastructure Control Center with OpenAI Responses API, allowlist-based Command Console, Project Manager, Docker & Systemd controls, Backup/Restore, and native `/proc` monitoring — with **zero external npm dependencies**.
+Lightweight self-hosted Debian 13 Infrastructure Control Center with OpenAI Responses API & Google Gemini API support, allowlist-based Command Console, Project Manager, Docker & Systemd controls, Backup/Restore, and native `/proc` monitoring — with **zero external npm dependencies**.
+
+## UI Preview
+
+### Overview (Light & Midnight Themes)
+| Light Theme | Midnight Theme |
+|---|---|
+| ![Overview Light](docs/screenshots/overview-light.png) | ![Overview Midnight](docs/screenshots/overview-midnight.png) |
+
+### Command Console & AI Assistant
+| Command Console | AI Assistant |
+|---|---|
+| ![Command Console](docs/screenshots/console.png) | ![AI Assistant](docs/screenshots/assistant.png) |
 
 ## Features
 
