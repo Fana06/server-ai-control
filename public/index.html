@@ -226,7 +226,7 @@
                 <h2>Server AI Assistant</h2>
                 <p class="muted" id="aiStatus">Memeriksa konfigurasi AI…</p>
               </div>
-              <div class="row-actions" style="margin-left:auto">
+              <div class="row-actions ml-auto">
                 <span class="tag" id="aiTag">Checking</span>
                 <button class="button subtle" id="clearChatBtn">Clear</button>
               </div>
@@ -247,8 +247,10 @@
               </div>
             </div>
             <div class="chat-composer">
-              <textarea id="chatInput" rows="1" placeholder="Tulis instruksi untuk Server AI…" maxlength="4000"></textarea>
-              <button id="sendChat" class="send-button" title="Kirim pesan">↑</button>
+              <div class="composer-row">
+                <textarea id="chatInput" rows="1" placeholder="Tulis instruksi untuk Server AI…" maxlength="4000"></textarea>
+                <button id="sendChat" class="send-button" title="Kirim pesan">↑</button>
+              </div>
               <div class="composer-hint">
                 <span>Enter untuk mengirim · Shift + Enter baris baru</span>
                 <span>API key tersimpan aman di backend</span>
@@ -290,6 +292,11 @@
         </div>
 
         <div class="console-shell panel">
+          <div class="terminal-header">
+            <div class="terminal-dots"><span></span><span></span><span></span></div>
+            <span class="terminal-title">debian-13 · least-privilege allowlist console</span>
+            <span class="tiny muted" id="consoleStatusMeta">Allowlist mode</span>
+          </div>
           <div class="console-toolbar">
             <div class="console-quick-chips">
               <button class="chip" data-cmd="uname -a">uname -a</button>
@@ -301,7 +308,6 @@
               <button class="chip" data-cmd="systemctl status server-ai-control">systemctl status</button>
               <button class="chip" data-cmd="docker ps">docker ps</button>
             </div>
-            <span class="tiny muted" id="consoleStatusMeta">Allowlist mode</span>
           </div>
           <div id="consoleOutput" class="console-output" aria-live="polite">
             <div class="console-line info">Server AI Control Console v0.3.0 — Read-only commands execute immediately; mutations require human approval.</div>
